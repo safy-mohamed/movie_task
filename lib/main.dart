@@ -3,8 +3,18 @@ import 'package:second_task/screens/splash_screen.dart';
 import 'package:second_task/screens/home_screen.dart';
 import 'package:second_task/screens/add_screen.dart';
 import 'package:second_task/screens/details_screen.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:second_task/cubit/login_cubit.dart';
+import 'package:second_task/screens/login_screen.dart';
+
+
 void main() {
-  runApp(const MyApp());
+  runApp(
+    BlocProvider(
+      create: (context) => LoginCubit(),
+      child: const MyApp(),
+    ),
+  );
 }
 
 class MyApp extends StatelessWidget {
@@ -21,6 +31,7 @@ class MyApp extends StatelessWidget {
         '/': (context) => const SplashScreen(),
         '/home': (context) => const HomeScreen(),
         '/add': (context) => const AddScreen(),
+        '/login': (context) => const LoginScreen(),
         '/details': (context) {
           final movie = ModalRoute.of(context)!.settings.arguments;
           return DetailsScreen(movie: movie as dynamic);

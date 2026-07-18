@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:second_task/data/movie_data.dart';
 import 'package:second_task/models/movie_model.dart';
 import 'package:second_task/widgets/movie_card.dart';
+import 'package:second_task/widgets/custom_text_field.dart';
+import 'package:second_task/widgets/snackbar_helper.dart';
 
 class AddScreen extends StatefulWidget {
   const AddScreen({super.key});
@@ -22,6 +24,34 @@ class _AddScreenState extends State<AddScreen> {
     descriptionController.dispose();
     super.dispose();
   }
+
+  void addMovie() {
+  if (nameController.text.isEmpty ||
+      rateController.text.isEmpty ||
+      descriptionController.text.isEmpty) {
+    showSnackBar(context, "Please fill in all fields");
+    return;
+  }
+
+  MovieModel movie = MovieModel(
+    image: "assets/images/listimage.jpg",
+    title: nameController.text,
+    rating: double.tryParse(rateController.text) ?? 0,
+    year: "2000",
+    description: descriptionController.text,
+    duration: "duration",
+  );
+
+  setState(() {
+    newReleases.add(movie);
+  });
+
+  nameController.clear();
+  rateController.clear();
+  descriptionController.clear();
+
+  showSnackBar(context, "Movie added successfully");
+}
 
   @override
   Widget build(BuildContext context) {
@@ -48,29 +78,16 @@ class _AddScreenState extends State<AddScreen> {
             Row(
               children: [
                 Expanded(
-                  child: TextField(
-                    controller: nameController,
-                    style: const TextStyle(color: Colors.white),
-
-                    decoration: const InputDecoration(
-                      border: OutlineInputBorder(),
-                      hintText: "Enter movie name",
-                      labelStyle: TextStyle(color: Colors.white),
-                    ),
+                  child: CustomTextField(
+                    controller: descriptionController,
+                    hint: "Enter movie description",
                   ),
                 ),
                 const SizedBox(width: 16),
-                Expanded(
-                  child: TextField(
-                    controller: rateController,
-                    style: const TextStyle(color: Colors.white),
-
-                    keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(
-                      border: OutlineInputBorder(),
-                      hintText: "Enter movie rate",
-                    ),
-                  ),
+                CustomTextField(
+                  controller: rateController,
+                  hint: "Enter movie rate",
+                  keyboardType: TextInputType.number,
                 ),
               ],
             ),
@@ -87,32 +104,39 @@ class _AddScreenState extends State<AddScreen> {
             Row(
               children: [
                 Expanded(
-                  child: TextField(
-                    controller: descriptionController,
-                    style: const TextStyle(color: Colors.white),
-                    decoration: const InputDecoration(
-                      border: OutlineInputBorder(),
-                      hintText: "Enter movie description",
-                    ),
+                  child: CustomTextField(
+                    controller: nameController,
+                    hint: "Enter movie name",
                   ),
                 ),
                 const SizedBox(width: 12),
                 SizedBox(height: 100),
                 GestureDetector(
                   onTap: () {
-                    print("Add Pressed");
+                    if (nameController.text == "" ||
+                        rateController.text == "" ||
+                        descriptionController.text == "") {
+                      showSnackBar(context, "Please fill in all fields");
+                      return;
+                    } else {
+                      MovieModel movie = MovieModel(
+                        image: "assets/images/listimage.jpg",
+                        title: nameController.text,
+                        rating: double.parse(rateController.text),
+                        year: "2000",
+                        description: descriptionController.text,
+                        duration: "duration",
+                      );
+                      setState(() {
+                        newReleases.add(movie);
+                      });
 
-                    MovieModel movie = MovieModel(
-                      image: "assets/images/listimage.jpg",
-                      title: nameController.text,
-                      rating: double.parse(rateController.text),
-                      year: "2000",
-                      description: descriptionController.text,
-                      duration: "duration",
-                    );
-                    setState(() {
-                      newReleases.add(movie);
-                    });
+                      nameController.clear();
+                      rateController.clear();
+                      descriptionController.clear();
+
+                      showSnackBar(context, "Movie added successfully");
+                    }
                   },
                   child: Container(
                     width: 70,
